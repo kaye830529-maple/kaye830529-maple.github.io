@@ -102,7 +102,9 @@ $('pre').innerHTML=L.map(({r,amt,k})=>`<button type="button" class="e" data-id="
 const cards=()=>{const k=$('m').value,f=k=>D.log.filter(r=>isC(r)&&r[0].startsWith(k)),L=f(k),sum=l=>l.reduce((t,r)=>t+r[2],0),v=sum(L),c={};L.forEach(r=>{const g=c[r[5]]=c[r[5]]||{t:0,k:{}};g.t+=r[2];g.k[r[3]]=(g.k[r[3]]||0)+r[2]});
 const pk=k.length>4?addM(k,-1):'',pv=pk?sum(f(pk)):0;$('cdt').textContent=L.length?'照刷卡那天算，已經包含在花費裡。繳卡費時不用再記':'';
 $('cd').innerHTML=L.length?`<div class="mt1"><span>${k.length>4?'這個月刷了':'今年刷了'} ${L.length} 筆</span><b>${neg(v)}</b></div>${pv?`<p class="s">${+pk.slice(5)}月刷了 ${neg(pv)}</p>`:''}${Object.entries(c).sort((x,y)=>y[1].t-x[1].t).map(([x,g])=>`<div class="cdg"><div class="cdh"><span>${esc(x=='信用卡'?'沒註明哪張':x)}</span><b>${neg(g.t)}</b></div>${Object.entries(g.k).sort((p,q)=>q[1]-p[1]).map(([q,t])=>`<div class="cdr">${ic(q)}<span>${esc(q)}</span><b>${neg(t)}</b></div>`).join('')}</div>`).join('')}`:'<p class="prx">還沒有標成刷卡的紀錄。<br>記帳時在後面加上卡名就好，或點任何一筆改付款方式。</p>'};
-const month=()=>{cards();const k=$('m').value,s=D.state,now=s.today.slice(0,7),ok=!!D.moves;$('mo').hidden=k.length==4;$('adj').hidden=!ok||k!=now;
+/* 我的信用卡 */
+const myCards=()=>{$('kl').hidden=!D.cards;$('kb').innerHTML=(D.cards||[]).map(x=>`<button type="button" data-c="${esc(x[0])}">${esc(x[0])}</button>`).join('')+'<button type="button" data-c="" class="kn">＋ 新增</button>'};
+const month=()=>{cards();myCards();const k=$('m').value,s=D.state,now=s.today.slice(0,7),ok=!!D.moves;$('mo').hidden=k.length==4;$('adj').hidden=!ok||k!=now;
 if(k.length>4){const u=spent(k),pl=planOf(),big=spent(k,r=>r[3]!='收入'&&r[3]!='存款投資'&&howOf(r[3])=='年'),cur=k==now,len=mLen(k),t=+s.today.slice(8);let msg;
 if(!cur)msg=u<=pl?`比預計少花 $${n(pl-u)}`:`比預計多花 $${n(u-pl)}`;else{const g=guess();msg=g.need?`再記 ${g.need} 天左右，就能預估月底會花多少`:`照最近的速度，這個月大約會花<br><strong>$${n(g.lo)}～${n(g.hi)}</strong>${g.mid>pl?`<br>可能超過預計，這幾天放慢一點就好`:`<br>在預計之內`}`}
 if(!pl){$('mo').innerHTML=`<div class="mt1"><span>這個月花費</span><b>$${n(u)}</b></div><p class="gs">試算表貼上新版程式後，這裡會出現每月預估、流用和預算建議。</p>`;return}
@@ -178,7 +180,7 @@ const edit=ch=>{const bs=[...document.querySelectorAll('#ef .ac button')],lock=v
 call('edit',{id:cur[6],ch}).then(r=>{lock(false);D=r.data;keepData();$('dg').close();draw()}).catch(e=>{lock(false);$('eer').textContent=e.said||'沒有連上，請再試一次。'})};
 $('ef').onsubmit=e=>{e.preventDefault();const w=$('uw').value,d=$('ud').value,k=+$('uk').value,o=cur[7]||'',same=o.length==7&&d==o+'-01';edit({item:$('ei').value,amt:$('ea').value,cat:$('ec').value,date:$('ed').value,...($('epl').hidden?{}:{pay:$('ep').value}),...($('ux').hidden?{}:{use:!w?'':w=='1'?(same?o:d):d.slice(0,7)+'~'+addM(d,k-1)})})};
 $('edl').onclick=()=>{if(sure)return edit({del:true});sure=1;$('edl').textContent='再按一次刪除'};$('ecl').onclick=()=>$('dg').close();
-const refresh=async()=>{if($('dg').open||$('cg').open||$('mg').open||$('bg').open||$('go').disabled)return;last=Date.now();try{const r=await call('data');if($('dg').open||$('cg').open||$('mg').open||$('bg').open||$('go').disabled)return;D=r.data;keepData();draw();chips()}catch(e){if(e.said)$('net').textContent=e.said}};
+const refresh=async()=>{if(document.querySelector('dialog[open]')||$('go').disabled)return;last=Date.now();try{const r=await call('data');if(document.querySelector('dialog[open]')||$('go').disabled)return;D=r.data;keepData();draw();chips()}catch(e){if(e.said)$('net').textContent=e.said}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>30000)refresh()});addEventListener('online',refresh);
 $('dw').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};$('dp').onclick=()=>go(sh(pick,-7));$('dn').onclick=()=>go(sh(pick,7));$('dback').onclick=()=>go(D.state.today);
 $('bs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(b.dataset.d);$('dayb').scrollIntoView({behavior:'smooth'})}};
@@ -199,6 +201,11 @@ let bill=null,bsure=0;const openBill=r=>{bill=r?D.bills.find(b=>b[4]==r):null;$(
 $('badd').onclick=()=>openBill();$('bl').onclick=e=>{const b=e.target.closest('[data-r]');if(b)openBill(b.dataset.r)};$('bmore').onclick=()=>{$('bl').dataset.all=1;draw()};$('bcl').onclick=()=>$('bg').close();
 const saveBill=async x=>{$('bsv').disabled=true;$('ber').textContent='儲存中…';try{const r=await call('bill',{bill:{row:bill?bill[4]:0,was:bill?bill[1]:'',...x}});D=r.data;keepData();$('bg').close();draw()}catch(q){$('ber').textContent=q.said||'沒有連上，請再試一次。'}$('bsv').disabled=false};
 $('bf').onsubmit=e=>{e.preventDefault();saveBill({item:$('bi').value,amt:$('ba').value,date:$('bd').value})};$('bdl').onclick=()=>{if(bsure)return saveBill({del:1});bsure=1;$('bdl').textContent='再按一次刪除'};
+/* 新增、改名、刪除信用卡 */
+let card='',ksure=0;$('kb').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;card=b.dataset.c;const x=D.cards.find(x=>x[0]==card);$('kh').textContent=x?'修改信用卡':'新增信用卡';$('kn').value=card;$('ks').value=x?x[1].join('、'):'';$('kp').hidden=!x;$('kdl').hidden=!x;$('kdl').textContent='刪除';ksure=0;$('ker').textContent='';$('kg').showModal()};
+const saveCard=async(op,x)=>{const l=v=>{for(const k of['ksv','kdl','kcl'])$(k).disabled=v};l(true);$('ker').textContent='儲存中…';try{const r=await call(op,x);D=r.data;keepData();$('kg').close();draw()}catch(q){$('ker').textContent=q.said||'沒有連上，請再試一次。'}l(false)};
+$('kf').onsubmit=e=>{e.preventDefault();saveCard('card',{card:{old:card,name:$('kn').value,says:$('ks').value}})};$('kcl').onclick=()=>$('kg').close();
+$('kdl').onclick=()=>{if(ksure)return saveCard('cardDel',{name:card});ksure=1;$('kdl').textContent='再按一次刪除';$('ker').textContent='以前刷的紀錄會留著，不會消失。'};
 /* 分類編輯 */
 const LOCK=['家用','存款投資','補記','其他'];let E=null,csure=0;
 const keysV=()=>{$('ck').innerHTML=E.keys.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${E.sel==i}">${esc(k)}</button>`).join('')||'<span class="s">還沒有細項</span>';
