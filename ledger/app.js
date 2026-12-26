@@ -134,6 +134,7 @@ $('al').innerHTML=`<div class="al">${seg.map(x=>`<i style="width:${x[1]/tot*100}
 const draw=()=>{mine=Object.fromEntries(cats().filter(b=>b[4]).map(b=>[b[0],b[4]]));const s=D.state,ov=s.left<0,p=s.week?Math.max(0,Math.min(1,s.left/s.week)):0;
 $('left').textContent='$'+n(Math.max(0,s.left));$('bal').style.transform=`translateY(${(1-p)*95}px)`;
 $('ld').innerHTML=ov?`這週多花 $${n(-s.left)}<br>週一重新起飛`:`到週日還有 ${s.days} 天<br>一天約 $${n(s.left/s.days)}`;
+{const q=D.quarter;$('qt').hidden=!q;if(q)$('qt').innerHTML=`<span>${esc(q.name)}總結</span><b>${q.all>0?'$'+n(q.all):'先休息一下'}</b><span>${q.all>0?'可以安排出去玩':'下一季再安排出去玩'}</span><small>平常花費比預計${q.diff>=0?'少':'多'} $${n(Math.abs(q.diff))}<br>零用錢${q.pot>=0?'剩':'多花'} $${n(Math.abs(q.pot))}<br>旅遊存款可以用 ${neg(q.jar)}${q.plan.map(x=>`<br>${esc(x[0])} $${n(x[1])} 已經先留好`).join('')}</small>`}
 const rs=D.reserve;$('bank').innerHTML=rs[1]?`<div class="bank">${BANK}<div class="bb">安心罐（預備金）<div class="a">$${n(rs[0])}</div>${bar(rs[0],rs[1])}<div class="s" style="margin-top:8px">${rs[0]>=rs[1]?'已經達標了':`再存 $${n(rs[1]-rs[0])} 就達標`}</div></div></div>`:'';
 const fs=Object.entries(s.funds).filter(([c])=>!(D.ui.hide||[]).includes(c));
 const wall=l=>l.length?`<div class="shelf">${l.map(x=>jar(...x)).join('')}${Array.from({length:(3-l.length%3)%3},(_,i)=>`<div class="jar" aria-hidden="true">${i?'<svg viewBox="0 0 96 108"></svg>':SHELFCAT}<div class="plk"></div></div>`).join('')}</div>`:'';
