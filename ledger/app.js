@@ -1,11 +1,16 @@
 'use strict';
-/* 熱氣球帳本：畫面在這裡，資料只在使用者自己的 Google 試算表和這支手機 */
+/* 喵喵帳本：畫面在這裡，資料只在使用者自己的 Google 試算表和這支手機 */
 const $=i=>document.getElementById(i),KEY='ledger.link',DATA='ledger.data';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 /** 只接受 Google Apps Script 的帳本網址 */
 const readLink=s=>{const m=String(s).trim().match(/^(https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec)\?v=([a-f0-9]{32})$/);return m?{url:m[1],key:m[2]}:null};
 let link=get(KEY);
+/* 四季：3～5月春、6～8月夏、9～11月秋、12～2月冬。點右上角可以先看其他季節，重開會回到當季 */
+const SEA=[['spring','春','#bfd9f9'],['summer','夏','#8fd6f5'],['autumn','秋','#f5c39b'],['winter','冬','#aebdee']];
+let sea=[3,3,0,0,0,1,1,1,2,2,2,3][+new Intl.DateTimeFormat('en',{timeZone:'Asia/Taipei',month:'numeric'}).format()-1];
+const season=()=>{const s=SEA[sea];document.body.dataset.season=s[0];document.querySelector('meta[name=theme-color]').content=s[2];$('sea').textContent=s[1];$('sea').setAttribute('aria-label','目前是'+s[1]+'天，點一下換季節')};season();
+$('sea').onclick=()=>{sea=(sea+1)%4;season()};
 const call=async(op,more,to=link)=>{let r;
   try{const q=await fetch(to.url+'?app=1',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,key:to.key,...more}),signal:AbortSignal.timeout(40000)});r=JSON.parse(await q.text())}
   catch(e){$('net').textContent=navigator.onLine?'現在連不上帳本，畫面是上次的資料。':'沒有網路，畫面是上次的資料。';throw e}
@@ -21,16 +26,16 @@ const sh=(s,k)=>{const a=s.split('-').map(Number);return new Date(Date.UTC(a[0],
 const STARI=['#ece6f7','<path d="m20 5 4.500 9.500 10.500 1.300-7.700 7.200 2 10.300L20 28.200l-9.300 5.100 2-10.300L5 15.800l10.500-1.300z" fill="#ffdf86"/>'];const I=()=>(D.ui&&D.ui.icons)||{};
 const ic=c=>`<svg viewBox="0 0 40 40" fill="none" stroke="#4a3a6e" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${(I()[c]||I().其他||STARI)[1]}</svg>`,co=c=>(I()[c]||I().其他||STARI)[0];
 const bar=(v,m,x)=>`<div class="t"><i class="${x?'x':''}" style="width:${m>0?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>`;
-const STAR='<svg viewBox="0 0 40 40" stroke-linejoin="round"><path d="M20 3c2 0 4 8 6 10s10 1 11 3-6 7-7 10 2 10 0 11-7-4-10-4-8 5-10 4 1-8 0-11-8-8-7-10 9-1 11-3 4-10 6-10z"/></svg>';
+const STAR='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="13" ry="11.500"/><ellipse cx="5.500" cy="16" rx="4" ry="5"/><ellipse cx="14.500" cy="7.500" rx="4.200" ry="5.500"/><ellipse cx="25.500" cy="7.500" rx="4.200" ry="5.500"/><ellipse cx="34.500" cy="16" rx="4" ry="5"/></svg>';
 const draw=()=>{const s=D.state,ov=s.left<0,p=s.week?Math.max(0,Math.min(1,s.left/s.week)):0;
-$('left').textContent='$'+n(Math.max(0,s.left));$('bal').style.transform=`translateY(${(1-p)*150}px)`;
+$('left').textContent='$'+n(Math.max(0,s.left));$('bal').style.transform=`translateY(${(1-p)*95}px)`;
 $('ld').innerHTML=ov?`這週多花 $${n(-s.left)}<br>週一重新起飛`:`到週日還有 ${s.days} 天<br>一天約 $${n(s.left/s.days)}`;
 const card=(c,l,tot,sub,big)=>`<div class="f${big?' big':''}" style="--c:${co(c)}">${ic(c)}<div><div>${esc(c)}</div><div class="a">${l<0?'超過 $'+n(-l):'$'+n(l)}</div>${bar(l<0?1:l,l<0?1:tot,l<0)}<div class="s">${sub}</div></div></div>`;
 $('funds').innerHTML=(D.reserve[1]?card('預備金',D.reserve[0],D.reserve[1],'存到 $'+n(D.reserve[1])+' 就達標',1):'')+Object.entries(s.funds).filter(([c])=>!(D.ui.hide||[]).includes(c)).map(([c,f])=>card(c,f.total-f.used,f.total,(f.how=='年'?'全年 $':'每月 $')+n(f.budget))).join('');
 const ym=s.today.slice(0,7),dy={};D.log.filter(r=>r[4]!='自動'&&r[3]!='收入').forEach(r=>dy[r[0]]=1);
 const dn=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5),0)).getUTCDate(),fd=(new Date(ym+'-01T00:00:00Z').getUTCDay()+6)%7;let c=0;
 $('bs').innerHTML=Array.from({length:dn},(_,i)=>{const d=ym+'-'+String(i+1).padStart(2,'0');if(dy[d])c++;return`<div class="st${dy[d]?' on':''}${d==s.today?' now':''}"${i?'':` style="grid-column:${fd+1}"`}>${STAR}<b>${i+1}</b></div>`}).join('');
-$('bt').textContent=`${+ym.slice(5)}月點亮了 ${c} 顆星星`;$('sk2').textContent=D.streak>1?`連續 ${D.streak} 天了。漏掉的日子，補記也會亮。`:'有記帳或回「沒花」，那天的星星就會亮。';
+$('bt').textContent=`${+ym.slice(5)}月踩了 ${c} 個腳印`;$('sk2').textContent=D.streak>1?`連續 ${D.streak} 天了。漏掉的日子，補記也算。`:'有記帳或回「沒花」，那天就會多一個腳印。';
 const t=f=>D.log.filter(r=>r[0].startsWith(ym)&&f(r[3])).reduce((a,r)=>a+r[2],0),inc=t(c=>c=='收入'),sv=t(c=>c=='存款投資'),ou=t(c=>c!='收入'&&c!='存款投資');
 $('mh').textContent=+ym.slice(5)+'月的收支';$('su').innerHTML=[['收入',inc,'var(--mint)'],['支出',ou,'var(--pink)'],['存款',sv,'var(--sky)'],['還剩',inc-ou-sv,'var(--butter)']].map(x=>`<div style="--c:${x[2]}">${x[0]}<b>${neg(x[1])}</b></div>`).join('');
 const keep=$('m').value,ms=[...new Set([ym,...D.log.map(r=>r[0].slice(0,7))])].sort().reverse(),yrs=[...new Set(ms.map(x=>x.slice(0,4)))];
