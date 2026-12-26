@@ -1,5 +1,5 @@
 /* 只快取畫面檔和字型，不快取任何帳本資料 */
-const V='ledger-15',SHELL=['./','style.css?v=fdaace9728','app.js?v=767468974f','manifest.webmanifest','icons/cat-192.png','icons/cat-512.png'];
+const V='ledger-16',SHELL=['./','style.css?v=3bd5dc8f55','app.js?v=c560f59ea0','manifest.webmanifest','icons/cat-192.png','icons/cat-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ledger-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
