@@ -56,7 +56,7 @@ const dayN=d=>{const t=D.state.today;return(d==t?'今天 ':d==sh(t,-1)?'昨天 '
 const opened=new Set;
 /* 同一天的放一起；一天花兩筆以上才寫小計 */
 const daysV=L=>{const g={};L.forEach(r=>(g[r[0]]=g[r[0]]||[]).push(r));return Object.keys(g).sort().reverse().map(d=>{const l=g[d].filter(r=>r[4]!='沒花'),o=l.filter(isPay);
-return`<div class="dy" data-day="${d}"><div class="dyh"><span>${dayN(d)}</span>${!l.length?'<i>沒花錢</i>':o.length>1?`<b>${neg(o.reduce((t,r)=>t+myAmt(r),0))}</b>`:''}</div>${l.reverse().map(r=>row(r)).join('')}</div>`}).join('')};
+return`<div class="dy" data-day="${d}"><div class="dyh"><span>${dayN(d)}</span>${!l.length?'<i>沒花錢</i>':o.length?`<b>${neg(o.reduce((t,r)=>t+myAmt(r),0))}</b>`:''}</div>${l.reverse().map(r=>row(r)).join('')}</div>`}).join('')};
 const day=()=>{const t=D.state.today;if(seen!=t){if(pick==seen)pick=t;seen=t}
 const A=D.log.filter(r=>r[0]<=t),W=k=>A.filter(r=>r[0]<=sh(t,-7*k)&&r[0]>sh(t,-7*k-7)),now=W(0),soon=D.log.filter(r=>r[0]>t&&r[0]<=sh(t,7)),far=D.log.filter(r=>r[0]>sh(t,7)),fold=(k,n,l)=>`<details class="od" data-k="${k}"${opened.has(k)?' open':''}><summary><span>${n}</span><b>${neg(l.filter(isPay).reduce((x,r)=>x+myAmt(r),0))}</b><i class="ar" aria-hidden="true"></i></summary>${daysV(l)}</details>`,old=[1,2,3,4].map(k=>[k,W(k)]).filter(x=>x[1].length);
 $('dl').innerHTML=(far.length?fold(-1,'更後面先記好的',far):'')+daysV(soon)+(now.length?(now.some(r=>r[0]==t)?'':`<div class="dy"><div class="dyh"><span>${dayN(t)}</span><i>還沒記</i></div></div>`)+daysV(now):`<div class="none">${SHELFCAT}<p>這一週還沒有紀錄。<br>在 LINE 打一句就好。</p></div>`)
