@@ -135,6 +135,7 @@ $('mvl').innerHTML=D.moves.length?'<div class="lb">這個月流用過的</div>'+
 const inc=D.income.filter(x=>x[2]).reduce((t,x)=>t+x[1],0),sv=(cats().find(b=>b[0]=='存款投資')||[0,0,0])[2],ex=+(D.extra||'').replace(/[^\d]/g,'')||0,pl=planOf(),un=inc-sv-pl-ex,tot=Math.max(inc,sv+pl+ex,1);
 const seg=[['先存起來',sv,'var(--mint)'],['平常花費',pl,'var(--butter)'],['存進年年罐',ex,'var(--b2)'],['還沒分配',Math.max(0,un),'#fff']].filter(x=>x[1]>0);
 $('al').innerHTML=`<div class="al">${seg.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`).join('')}</div><dl class="ad">${seg.map(x=>`<dt><i style="background:${x[2]}"></i>${x[0]}</dt><dd>${n(x[1])}</dd>`).join('')}<dt class="tt2">每月固定收入</dt><dd class="tt2">${n(inc)}</dd></dl>${un<0?`<p class="gs">預算加起來比收入多 $${n(-un)}，要調低一些才夠。</p>`:''}`};
+const wkSum=c=>{const s=D.state,dy=x=>Date.parse(x)/864e5;return D.log.filter(r=>r[3]==c).reduce((t,r)=>{const u=r[7]||'';if(u.length<11){const d=!u?r[0]:u.length==7?u+'-01':u;return t+(d>=s.mon&&d<=s.sun?r[2]:0)}const x=dy(u.slice(0,7)+'-01'),y=dy(addM(u.slice(8),1)+'-01')-1,k=Math.min(y,dy(s.sun))-Math.max(x,dy(s.mon))+1;return t+(k>0?Math.round(r[2]*k/(y-x+1)):0)},0)};
 const draw=()=>{mine=Object.fromEntries(cats().filter(b=>b[4]).map(b=>[b[0],b[4]]));const s=D.state,ov=s.left<0,p=s.week?Math.max(0,Math.min(1,s.left/s.week)):0;
 $('left').textContent='$'+n(Math.max(0,s.left));$('bal').style.transform=`translateY(${(1-p)*95}px)`;
 $('ld').innerHTML=ov?`這週多花 $${n(-s.left)}<br>週一重新起飛`:`到週日還有 ${s.days} 天<br>一天約 $${n(s.left/s.days)}`;
@@ -143,7 +144,7 @@ const rs=D.reserve;$('bank').innerHTML=rs[1]?`<div class="bank">${BANK}<div clas
 const fs=Object.entries(s.funds).filter(([c])=>!(D.ui.hide||[]).includes(c));
 const wall=l=>l.length?`<div class="shelf">${l.map(x=>jar(...x)).join('')}${Array.from({length:(3-l.length%3)%3},(_,i)=>`<div class="jar" aria-hidden="true">${i?'<svg viewBox="0 0 96 108"></svg>':SHELFCAT}<div class="plk"></div></div>`).join('')}</div>`:'';
 const sec=(tag,t,sub,b)=>b?`<section class="sec"><div class="sh"><span class="tag">${tag}</span><div><h3>${t}</h3><div class="s">${sub}</div></div></div>${b}</section>`:'';
-const wkc=cats().filter(b=>b[1]=='週'&&b[2]>0).map(b=>[b[0],acc().filter(r=>r[3]==b[0]&&r[0]>=s.mon&&r[0]<=s.sun).reduce((t,r)=>t+r[2],0)]);
+const wkc=cats().filter(b=>b[1]=='週'&&b[2]>0).map(b=>[b[0],wkSum(b[0])]);
 const wov=wkc.map(([c,v])=>[c,v-Math.round((cats().find(b=>b[0]==c)||[0,0,0])[2]*12/52)]).filter(x=>x[1]>=50),absorb=!wov.length?'':s.left>=0?`<p class="gs">${wov.map(x=>`${esc(x[0])}多花 $${n(x[1])}`).join('、')}，已由這週零用罐<b>勻支</b>，不用另外處理。</p>`:`<p class="gs">這週零用罐已經勻支不來，還差 $${n(-s.left)}。可以到「每月」從別的罐子<b>流用</b>，或等下週一重新開始。</p>`;
 $('funds').innerHTML=sec('月','月月罐','每個月 1 日加滿，沒用完的留到下個月',wall(fs.filter(x=>x[1].how=='月')))+sec('年','年年罐','一整年用一罐，1 月 1 日重新開始',wall(fs.filter(x=>x[1].how=='年')))+sec('週','零用罐',`這些分類一起用每週 $${n(s.base||s.week)}，週一重來。沒用完的，月底可以流用到別處${s.week>(s.base||s.week)?'。這週流用進來 $'+n(s.week-s.base):s.week<(s.base||0)?'。這週流用出去 $'+n(s.base-s.week):''}`,wkc.length?`<div class="wkp"><div class="a">${s.left<0?'多花 $'+n(-s.left):'還剩 $'+n(s.left)}</div>${bar(Math.max(0,s.left),s.week)}<div class="wl">${wkc.map(x=>`<button type="button" data-c="${esc(x[0])}">${ic(x[0])}<span>${esc(x[0])}</span><b>花了 ${n(x[1])}</b></button>`).join('')}</div>${absorb}</div>`:'');
 const cop=new Set([...document.querySelectorAll('#cats details[open]')].map(x=>x.dataset.k));
@@ -198,8 +199,11 @@ const edit=ch=>{const bs=[...document.querySelectorAll('#ef .ac button')],lock=v
 call('edit',{id:cur[6],ch}).then(r=>{lock(false);D=r.data;keepData();$('dg').close();draw()}).catch(e=>{lock(false);$('eer').textContent=e.said||'沒有連上，請再試一次。'})};
 $('ef').onsubmit=e=>{e.preventDefault();const w=$('uw').value,d=$('ud').value,k=+$('uk').value,o=cur[7]||'',same=o.length==7&&d==o+'-01';edit({item:$('ei').value,amt:$('ea').value,cat:$('ec').value,date:$('ed').value,...($('epl').hidden?{}:{pay:$('ep').value}),...(D.inst&&!$('epl').hidden?{inst:$('enl').hidden?0:+$('en').value||0}:{}),...($('ux').hidden?{}:{use:!w?'':w=='1'?(same?o:d):d.slice(0,7)+'~'+addM(d,k-1)})})};
 $('edl').onclick=()=>{if(sure)return edit({del:true});sure=1;$('edl').textContent='再按一次刪除'};$('ecl').onclick=()=>$('dg').close();
-const refresh=async()=>{if(document.querySelector('dialog[open]')||$('go').disabled)return;last=Date.now();try{const r=await call('data');if(document.querySelector('dialog[open]')||$('go').disabled)return;D=r.data;keepData();draw();chips()}catch(e){if(e.said)$('net').textContent=e.said}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>30000)refresh()});addEventListener('online',refresh);
+let act0=Date.now(),busy=0;['pointerdown','keydown','scroll'].forEach(k=>addEventListener(k,()=>act0=Date.now(),{passive:true,capture:true}));
+const typing=()=>{const e=document.activeElement;return $('say').value.trim()||e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)};
+const refresh=async quiet=>{if(busy||document.querySelector('dialog[open]')||$('go').disabled||quiet&&typing())return;busy=1;last=Date.now();const was=D;try{const r=await call('data');if(D!==was||document.querySelector('dialog[open]')||$('go').disabled||quiet&&typing())return;if(quiet&&JSON.stringify(r.data)==JSON.stringify(D))return;D=r.data;keepData();draw();chips()}catch(e){if(e.said)$('net').textContent=e.said}finally{busy=0}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){act0=Date.now();if(Date.now()-last>3000)refresh(true)}});addEventListener('online',()=>refresh());
+setInterval(()=>{if(!document.hidden&&navigator.onLine&&Date.now()-last>=30000&&Date.now()-act0<600000)refresh(true)},5000);
 /* 點腳印：有紀錄就捲到那天，沒有就打開補記 */
 $('bs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const f=()=>$('dl').querySelector(`[data-day="${b.dataset.d}"]`),x=f();
 if(!x){go(b.dataset.d);boxV(true);$('sbt').scrollIntoView({behavior:'smooth',block:'center'});return}
