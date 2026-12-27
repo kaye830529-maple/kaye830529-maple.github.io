@@ -1,5 +1,5 @@
 'use strict';
-/* 喵喵帳本：畫面在這裡，資料只在使用者自己的 Google 試算表和這支手機 */
+/* 糖糖不賴帳：畫面在這裡，資料只在使用者自己的 Google 試算表和這支手機 */
 const $=i=>document.getElementById(i),KEY='ledger.link',DATA='ledger.data';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -48,15 +48,15 @@ const ink=r=>r[3]=='收入'&&D.incKinds?r[5]:'';
 const row=(r,dt)=>`<button class="e" data-id="${esc(r[6])}">${ink(r)?ic('收入'):ic(r[1],r[3])}<div>${esc(ink(r)||r[1])}<div class="s">${dt?+r[0].slice(5,7)+'/'+ +r[0].slice(8)+'・':''}${ink(r)?esc(r[1]==r[5]?'收入':r[1]):`<span class="nw">${esc(r[3])}</span>`+(r[5]?`<span class="nw">・${esc(r[5])}</span>`:'')}${r[4]=='自動'?'・自動':''}${(k=>k?'・分'+k[1]+'期':'')((D.inst||[]).find(x=>x[0]==r[6]))}${r[7]?`<span class="pre">算在${useT(r[7])}</span>`:''}</div></div><b>${r[3]=='收入'?'+$'+n(r[2]):neg(r[2])}</b></button>`;
 /* 今天頁：選一天，看那天花了什麼 */
 let pick=D.state.today,seen=pick;const WD='一二三四五六日',md=d=>+d.slice(5,7)+'/'+ +d.slice(8),wd=d=>(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;
-const dayN=d=>{const t=D.state.today;return(d==t?'今天 ':d==sh(t,-1)?'昨天 ':'')+md(d)+'（'+WD[wd(d)]+'）'},isPay=r=>r[3]!='收入'&&r[3]!='存款投資';
+const dayN=d=>{const t=D.state.today;return(d==t?'今天 ':d==sh(t,-1)?'昨天 ':d==sh(t,1)?'明天 ':d==sh(t,2)?'後天 ':'')+md(d)+'（'+WD[wd(d)]+'）'},isPay=r=>r[3]!='收入'&&r[3]!='存款投資';
 const opened=new Set;
 /* 同一天的放一起；一天花兩筆以上才寫小計 */
 const daysV=L=>{const g={};L.forEach(r=>(g[r[0]]=g[r[0]]||[]).push(r));return Object.keys(g).sort().reverse().map(d=>{const l=g[d].filter(r=>r[4]!='沒花'),o=l.filter(isPay);
 return`<div class="dy" data-day="${d}"><div class="dyh"><span>${dayN(d)}</span>${!l.length?'<i>沒花錢</i>':o.length>1?`<b>${neg(o.reduce((t,r)=>t+r[2],0))}</b>`:''}</div>${l.reverse().map(r=>row(r)).join('')}</div>`}).join('')};
 const day=()=>{const t=D.state.today;if(seen!=t){if(pick==seen)pick=t;seen=t}
-const A=D.log.filter(r=>r[0]<=t),W=k=>A.filter(r=>r[0]<=sh(t,-7*k)&&r[0]>sh(t,-7*k-7)),now=W(0),old=[1,2,3,4].map(k=>[k,W(k)]).filter(x=>x[1].length);
-$('dl').innerHTML=(now.length?(now.some(r=>r[0]==t)?'':`<div class="dy"><div class="dyh"><span>${dayN(t)}</span><i>還沒記</i></div></div>`)+daysV(now):`<div class="none">${SHELFCAT}<p>這一週還沒有紀錄。<br>在 LINE 打一句就好。</p></div>`)
-+old.map(([k,l])=>`<details class="od" data-k="${k}"${opened.has(k)?' open':''}><summary><span>${md(sh(t,-7*k-6))}～${md(sh(t,-7*k))}</span><b>${neg(l.filter(isPay).reduce((x,r)=>x+r[2],0))}</b><i class="ar" aria-hidden="true"></i></summary>${daysV(l)}</details>`).join('');
+const A=D.log.filter(r=>r[0]<=t),W=k=>A.filter(r=>r[0]<=sh(t,-7*k)&&r[0]>sh(t,-7*k-7)),now=W(0),soon=D.log.filter(r=>r[0]>t&&r[0]<=sh(t,7)),far=D.log.filter(r=>r[0]>sh(t,7)),fold=(k,n,l)=>`<details class="od" data-k="${k}"${opened.has(k)?' open':''}><summary><span>${n}</span><b>${neg(l.filter(isPay).reduce((x,r)=>x+r[2],0))}</b><i class="ar" aria-hidden="true"></i></summary>${daysV(l)}</details>`,old=[1,2,3,4].map(k=>[k,W(k)]).filter(x=>x[1].length);
+$('dl').innerHTML=(far.length?fold(-1,'更後面先記好的',far):'')+daysV(soon)+(now.length?(now.some(r=>r[0]==t)?'':`<div class="dy"><div class="dyh"><span>${dayN(t)}</span><i>還沒記</i></div></div>`)+daysV(now):`<div class="none">${SHELFCAT}<p>這一週還沒有紀錄。<br>在 LINE 打一句就好。</p></div>`)
++old.map(([k,l])=>fold(k,md(sh(t,-7*k-6))+'～'+md(sh(t,-7*k)),l)).join('');
 $('dl').querySelectorAll('.od').forEach(x=>x.ontoggle=()=>opened[x.open?'add':'delete'](+x.dataset.k));
 $('go').textContent=pick==t?'記一筆':'補記';$('pk').max=t;$('pk').value=pick;$('sbn').textContent=pick==t?'在這裡記一筆':'補記 '+md(pick)};
 const go=d=>{if(d>D.state.today)d=D.state.today;pick=d;day()};
@@ -182,7 +182,7 @@ $('sg').onclick=e=>{const k=e.target.dataset.k;if(k&&k!=mode){mode=k;$('say').va
 const boxV=v=>{$('sbx').hidden=!v;$('sbt').setAttribute('aria-expanded',v)};$('sbt').onclick=()=>{const o=$('sbx').hidden;boxV(o);if(!o)go(D.state.today)};$('pk').onchange=e=>go(e.target.value||D.state.today);
 let pend=null;
 const send=async t=>{$('go').disabled=true;$('rep').className='';$('rep').textContent='記錄中…';
-const day0=pick,full=pick!=D.state.today&&/\d|沒花/.test(t)&&!/^(設定|\d{1,2}[\/月]|今天|昨天|前天)/.test(t)?md(pick)+' '+t:t;
+const day0=pick,full=pick!=D.state.today&&/\d|沒花/.test(t)&&!/^(設定|\d{1,2}[\/月]|今天|昨天|前天|明[天日早晚]|後天|大後天|下[週周個星禮])/.test(t)?md(pick)+' '+t:t;
 if(!pend||pend.t!==full)pend={t:full,id:rid()}; // 同一句重送時沿用編號，帳本不會記兩次
 try{const r=await call('say',{text:full,id:pend.id});pend=null;D=r.data;keepData();$('say').value='';$('rep').textContent=r.reply;$('rep').className='pop';draw();chips()}
 catch(e){$('say').value=t.replace(/^收入 /,'');$('rep').textContent=e.said||'沒有連上，這筆還沒確認記到。有網路後再按一次，不會重複記。'}
