@@ -91,3 +91,5 @@ main #fxs,main #prs{margin-bottom:0}.tip .tb+p{margin-top:14px}main .fd:last-of-
 #dl{padding-top:4px;padding-bottom:4px}.dy{padding:10px 0 4px;border-top:2.2px solid var(--line)}.dy:first-child{border-top:0}.dyh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:700;padding-bottom:2px}.dyh i{font-style:normal;font-weight:400;font-size:14px;color:var(--soft)}.dyh b{font-size:15px}.dyh+.e{border-top:0}.dy.hit{background:#fff3cf;border-radius:12px;box-shadow:0 0 0 8px #fff3cf}
 .od{border-top:2.2px solid var(--line)}.od summary{display:grid;grid-template-columns:1fr auto 16px;gap:10px;align-items:center;min-height:50px;font-size:15px;padding:0}.od summary b{font-size:16px}
 #dl>.od:first-child{border-top:0}
+.cv{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.cv span{padding:1px 9px;border-radius:10px;background:var(--b2);color:var(--ink);font-size:13px}
+.mt1{gap:8px}.mt1>span{min-width:0}.mt1 b{font-size:clamp(28px,9vw,42px);white-space:nowrap;flex:none}
