@@ -12,10 +12,14 @@ const WHO={"3ozpjk": "juice", "1f5pjng": "lock", "44vxt": "cat", "48o9q": "mirro
 const LIQ={care:"#bdeedd","juice": "#b79bf0", "lock": "#ffc27a", "cat": "#f2c79b", "mirror": "#ffb3cc", "umb": "#8fcdf0", "bag": "#86d6bd", "env": "#ff9ca6", "ticket": "#ffd878", "bus": "#93d9cb", "rice": "#c4d3ee", "shop": "#c9b3f7", "home": "#ffbdd2", "sprout": "#9adfb4", "pen": "#ffd878", "coin": "#ffd878", "star": "#ffd878", "piggy": "#ffb3c8", "heart": "#ffb0c0"};
 /* 每月節慶場景。點右上角可以先看其他月份，重開會回到這個月 */
 const FEST=[["跨年","#3f3a86","8a6a7bf7"],["春節","#ffc9b8","6909c973"],["賞櫻","#c6dcfa","9ea5a42a"],["兒童節","#a5dcf8","c5e02f37"],["母親節","#ffd6d6","e4040afe"],["端午","#b5e3dc","63d1afb1"],["夏天","#8fd6f5","e5511a36"],["七夕","#37357f","c51d742c"],["中秋","#34407f","ac0cb0dc"],["萬聖節","#c3a5ea","93d6db84"],["賞楓","#f5c39b","b53095b6"],["聖誕","#aebdee","c834e63f"]];
-let sea=new Intl.DateTimeFormat('en',{timeZone:'Asia/Taipei',month:'numeric'}).format()-1;
+const mon=()=>new Intl.DateTimeFormat('en',{timeZone:'Asia/Taipei',month:'numeric'}).format()-1;
+let mon0=mon(),sea=mon0;
 const season=()=>{const m=sea,s=FEST[m];document.body.dataset.m=m+1;document.querySelector('meta[name=theme-color]').content=s[1];$('sea').textContent=s[0];$('sea').setAttribute('aria-label',(m+1)+'月的'+s[0]+'場景，點一下看下個月');
 fetch('fest/'+(m+1)+'.svg?v='+s[2]).then(r=>r.ok?r.text():'').then(t=>{if(t&&m==sea)[$('sc').innerHTML,$('fsD').innerHTML]=t.split('<!--E-->')}).catch(()=>{})};season();
 $('sea').onclick=()=>{sea=(sea+1)%12;season()};
+/* App 一直開著、跨到新的月份時也要換 */
+const newMonth=()=>{const m=mon();if(m!=mon0){mon0=sea=m;season()}};
+setInterval(newMonth,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newMonth()});
 const call=async(op,more,to=link)=>{let r;
   try{const q=await fetch(to.url+'?app=1',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,key:to.key,...more}),signal:AbortSignal.timeout(40000)});r=JSON.parse(await q.text())}
   catch(e){$('net').textContent=navigator.onLine?'現在連不上帳本，畫面是上次的資料。':'沒有網路，畫面是上次的資料。';throw e}
