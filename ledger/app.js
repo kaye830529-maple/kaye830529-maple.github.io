@@ -173,7 +173,7 @@ $('mh').textContent=+ym.slice(5)+'月的收支';$('su').innerHTML=`<div class="l
 const keep=$('m').value,ms=[...new Set([ym,...D.log.map(r=>r[0].slice(0,7)),...acc().map(r=>r[0].slice(0,7)).filter(x=>x<ym)])].sort().reverse(),yrs=[...new Set(ms.map(x=>x.slice(0,4)))];
 $('m').innerHTML=ms.map(x=>`<option value="${x}">${x.slice(0,4)}年${+x.slice(5)}月</option>`).join('')+yrs.map(y=>`<option value="${y}">${y}年累計</option>`).join('');$('m').value=[...ms,...yrs].includes(keep)?keep:ym;stat();
 tower();month();
-const all=$('bl').dataset.all;$('bmore').hidden=all||D.bills.length<=4;$('badd').hidden=!D.moves;
+const all=$('bl').dataset.all;$('bmore').hidden=D.bills.length<=4;$('bmore').textContent=all?'收起':`看全部 ${D.bills.length} 筆`;$('bmore').setAttribute('aria-expanded',!!all);$('blc').textContent=D.bills.length?`下次 ${+D.bills[0][0].slice(5,7)}/${+D.bills[0][0].slice(8)}`:'';$('badd').hidden=!D.moves;
 $('bl').innerHTML=D.bills.slice(0,all?99:4).map(b=>`<li><div class="tg"><i>${+b[0].slice(5,7)}月</i>${+b[0].slice(8)}</div><div class="nm">${ic(b[3]||'')}<span>${esc(b[1])}</span></div><b>${b[2]?'$'+n(b[2]):''}</b>${b[4]?`<button type="button" class="ov" data-r="${b[4]}" aria-label="修改${esc(b[1])}"></button>`:''}</li>`).join('')||'<li>目前沒有。</li>'};
 let lmore=0;$('lall').onclick=()=>{lmore=1;stat()};
 const stat=()=>{const k=$('m').value,C=D.log.filter(r=>r[0].startsWith(k)),L=acc().filter(r=>r[0].startsWith(k)),c={};L.filter(r=>r[4]!='自動'&&r[3]!='收入').forEach(r=>c[r[3]]=(c[r[3]]||0)+r[2]);
@@ -238,7 +238,7 @@ $('vfm').onsubmit=async e=>{e.preventDefault();$('vgo').disabled=true;$('ver').t
 $('ws').onclick=e=>{const w=e.target.dataset.w;if(w){span=w;tower()}};
 /* 大筆支出 */
 let bill=null,bsure=0;const openBill=r=>{bill=r?D.bills.find(b=>b[4]==r):null;$('bh').textContent=bill?'修改大筆':'新增大筆';$('bi').value=bill?bill[1]:'';$('bnl').hidden=!D.set;$('bn').value=bill&&D.set?D.set.notes[bill[4]-2]||'':'';$('ba').value=bill?bill[2]:'';$('bd').value=bill?bill[0]:'';$('bdl').hidden=!bill;$('bdl').textContent='刪除';bsure=0;$('ber').textContent='';$('bg').showModal()};
-$('badd').onclick=()=>openBill();$('bl').onclick=e=>{const b=e.target.closest('[data-r]');if(b)openBill(b.dataset.r)};$('bmore').onclick=()=>{$('bl').dataset.all=1;draw()};$('bcl').onclick=()=>$('bg').close();
+$('badd').onclick=()=>openBill();$('bl').onclick=e=>{const b=e.target.closest('[data-r]');if(b)openBill(b.dataset.r)};$('bmore').onclick=()=>{const o=$('bl').dataset.all;if(o)delete $('bl').dataset.all;else $('bl').dataset.all=1;draw();if(o)$('bgs').scrollIntoView({block:'nearest'})};$('bcl').onclick=()=>$('bg').close();
 const saveBill=async x=>{$('bsv').disabled=true;$('ber').textContent='儲存中…';try{const r=await call('bill',{bill:{row:bill?bill[4]:0,was:bill?bill[1]:'',...x}});D=r.data;keepData();$('bg').close();draw()}catch(q){$('ber').textContent=q.said||'沒有連上，請再試一次。'}$('bsv').disabled=false};
 $('bf').onsubmit=e=>{e.preventDefault();saveBill({item:$('bi').value,amt:$('ba').value,date:$('bd').value,...(D.set?{note:$('bn').value}:{})})};$('bdl').onclick=()=>{if(bsure)return saveBill({del:1});bsure=1;$('bdl').textContent='再按一次刪除'};
 /* 設定 */
