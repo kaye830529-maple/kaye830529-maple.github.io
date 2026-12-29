@@ -34,7 +34,8 @@ const sh=(s,k)=>{const a=s.split('-').map(Number);return new Date(Date.UTC(a[0],
 /* 每個分類：底色、圖示（40×40 貼紙風） */
 let mine={}; // 自己挑的分類圖示
 const hash=s=>{let x=5381;for(const c of String(s))x=(x*33+c.codePointAt(0))>>>0;return x.toString(36)};
-const kind=(...a)=>{for(const s of a){const own=mine[s];if(own&&ART[own])return own;const k=WHO[hash(s)];if(k)return k}return'star'};
+const SIP=/^(?!下午茶|茶葉蛋|.*(?:早餐|午餐|晚餐|宵夜)).*(?:飲料|咖啡|茶|珍奶|鮮奶|牛奶|拿鐵|美式|豆漿|果汁|手搖|啤酒|可樂|50嵐|清心|迷客夏|可不可|麻古|星巴克|路易莎|cama)/i; // 喝的東西用飲料圖案
+const kind=(...a)=>{for(const s of a){const own=mine[s];if(own&&ART[own])return own;const k=WHO[hash(s)];if(k)return k;if(a.length>1&&s===a[0]&&WHO[hash(a[1])]=='dish'&&SIP.test(s))return'boba'}return'star'};
 const pic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ART[k]}</svg>`,ic=(...a)=>pic(kind(...a));
 const bar=(v,m,x,c)=>`<div class="t"><i class="${x?'x':''}" style="${c?`--c:${c};`:''}width:${m>0?Math.max(0,Math.min(100,v/m*100)):0}%"></i></div>`;
 /* 玻璃罐：剩多少就裝多滿 */
