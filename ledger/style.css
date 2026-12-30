@@ -155,3 +155,8 @@ input,select,#bn{border:1.4px solid color-mix(in srgb,var(--ink) 16%,transparent
 dialog{border:0;border-radius:34px;background:#ffffffd9;-webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);box-shadow:0 24px 60px #4a3a6e4d,inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff99}dialog::backdrop{background:#4a3a6e52;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #hello img{border:0;box-shadow:0 14px 34px #4a3a6e33}#rep{border:0;background:color-mix(in srgb,var(--pink) 40%,#ffffffb3);border-radius:18px}
 .wl:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr);gap:4px}
+
+/* ===== 好讀 ===== */
+#mw{border-top:2.4px dashed #cfc3e2;margin-top:12px;padding-top:10px;font-size:15px}#mw:empty{display:none}#mw div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}#mw b{font:600 16px/1.5 Fredoka,sans-serif;white-space:nowrap}#mw:not(:empty)+.tt{border-top:0;margin-top:0;padding-top:8px}
+#cd .cda{margin-top:12px;border-top:2px dashed var(--line);padding:6px 0 0}.cda>summary{font-size:16px}#cds .cda>.cdg:first-of-type{margin-top:2px}.cdh small{font-weight:400;font-size:13.5px;color:var(--soft)}.cdg .cdh span small{display:block}#cd>.mt1 span{line-height:1.45}
+.tip.ok{align-items:center}#adj #tips{margin-top:12px}
