@@ -160,3 +160,9 @@ dialog{border:0;border-radius:34px;background:#ffffffd9;-webkit-backdrop-filter:
 #mw{border-top:2.4px dashed #cfc3e2;margin-top:12px;padding-top:10px;font-size:15px}#mw:empty{display:none}#mw div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}#mw b{font:600 16px/1.5 Fredoka,sans-serif;white-space:nowrap}#mw:not(:empty)+.tt{border-top:0;margin-top:0;padding-top:8px}
 #cd .cda{margin-top:12px;border-top:2px dashed var(--line);padding:6px 0 0}.cda>summary{font-size:16px}#cds .cda>.cdg:first-of-type{margin-top:2px}.cdh small{font-weight:400;font-size:13.5px;color:var(--soft)}.cdg .cdh span small{display:block}#cd>.mt1 span{line-height:1.45}
 .tip.ok{align-items:center}#adj #tips{margin-top:12px}
+
+/* ===== 刷卡區簡化 ===== */
+#cbs .bc{padding:4px 18px}.bd+.bd{margin-top:0;border-top:2px dotted var(--line)}.bs{display:grid;grid-template-columns:2.3em 1fr auto 12px;gap:10px;align-items:center;min-height:62px;padding:9px 0}.bs b{font:600 20px/1.2 Fredoka,sans-serif;white-space:nowrap}.bs .bdt{font-size:17px;color:var(--soft)}.bs .bn{line-height:1.35}.bs small{display:block;color:var(--soft);font-size:13.5px}.bd .bq{background:color-mix(in srgb,var(--pink) 26%,transparent);border:0;border-radius:16px;margin-bottom:8px}#cbs .bd[open]{padding-bottom:4px}
+#cdw>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding-right:6px}#cdw h3{margin:0;flex:1;font-size:18px}#cdw>summary b{font:600 20px Fredoka,sans-serif}#cdw .card{margin:6px 0 12px}#kl h3{margin:0}
+
+#su .gl b{flex:none}
