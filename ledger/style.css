@@ -166,3 +166,6 @@ dialog{border:0;border-radius:34px;background:#ffffffd9;-webkit-backdrop-filter:
 #cdw>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding-right:6px}#cdw h3{margin:0;flex:1;font-size:18px}#cdw>summary b{font:600 20px Fredoka,sans-serif}#cdw .card{margin:6px 0 12px}#kl h3{margin:0}
 
 #su .gl b{flex:none}
+
+/* ===== 開場動畫 ===== */
+.pre :is(.say,#sea,#v0>.w,nav){visibility:hidden}
