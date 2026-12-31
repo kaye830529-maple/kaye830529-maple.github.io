@@ -49,12 +49,13 @@ ready(){if(!wait)return;show();if($('app').hidden||!$('bal'))return;const d=new 
 /* 每月節慶場景。點右上角可以先看其他月份，重開會回到這個月 */
 const FEST=[["跨年","#3f3a86","8a6a7bf7"],["春節","#ffc9b8","6909c973"],["賞櫻","#c6dcfa","9ea5a42a"],["兒童節","#a5dcf8","c5e02f37"],["母親節","#ffd6d6","e4040afe"],["端午","#b5e3dc","63d1afb1"],["夏天","#8fd6f5","e5511a36"],["七夕","#37357f","c51d742c"],["中秋","#34407f","ac0cb0dc"],["萬聖節","#c3a5ea","93d6db84"],["賞楓","#f5c39b","b53095b6"],["聖誕","#aebdee","c834e63f"]];
 const mon=()=>new Intl.DateTimeFormat('en',{timeZone:'Asia/Taipei',month:'numeric'}).format()-1;
+const ntd=()=>$('ntd').textContent=+new Intl.DateTimeFormat('en',{timeZone:'Asia/Taipei',day:'numeric'}).format();ntd();
 let mon0=mon(),sea=mon0;
 const season=()=>{const m=sea,s=FEST[m];document.body.dataset.m=m+1;document.querySelector('meta[name=theme-color]').content=s[1];$('sea').textContent=s[0];$('sea').setAttribute('aria-label',(m+1)+'月的'+s[0]+'場景，點一下看下個月');
 fetch('fest/'+(m+1)+'.svg?v='+s[2]).then(r=>r.ok?r.text():'').then(t=>{if(t&&m==sea){Intro.stop();[$('sc').innerHTML,$('fsD').innerHTML]=t.split('<!--E-->');Intro.ready()}}).catch(()=>{})};season();
 $('sea').onclick=()=>{sea=(sea+1)%12;season()};
 /* App 一直開著、跨到新的月份時也要換 */
-const newMonth=()=>{const m=mon();if(m!=mon0){mon0=sea=m;season()}};
+const newMonth=()=>{ntd();const m=mon();if(m!=mon0){mon0=sea=m;season()}};
 setInterval(newMonth,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newMonth()});
 const call=async(op,more,to=link)=>{let r;
   try{const q=await fetch(to.url+'?app=1',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,key:to.key,...more}),signal:AbortSignal.timeout(40000)});r=JSON.parse(await q.text())}

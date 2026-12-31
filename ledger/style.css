@@ -167,5 +167,8 @@ dialog{border:0;border-radius:34px;background:#ffffffd9;-webkit-backdrop-filter:
 
 #su .gl b{flex:none}
 
+/* ===== 底部按鈕 ===== */
+nav{--nb:color-mix(in srgb,var(--b1) 68%,#fff)}nav svg{width:33px;height:33px;flex:none}nav svg *{pointer-events:none}
+
 /* ===== 開場動畫 ===== */
 .pre :is(.say,#sea,#v0>.w,nav){visibility:hidden}
