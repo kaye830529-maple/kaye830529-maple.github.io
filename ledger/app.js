@@ -220,12 +220,11 @@ tower();month();
 const all=$('bl').dataset.all;$('bmore').hidden=D.bills.length<=4;$('bmore').textContent=all?'收起':`看全部 ${D.bills.length} 筆`;$('bmore').setAttribute('aria-expanded',!!all);$('blc').textContent=D.bills.length?`下次 ${+D.bills[0][0].slice(5,7)}/${+D.bills[0][0].slice(8)}`:'';$('badd').hidden=!D.moves;
 $('bl').innerHTML=D.bills.slice(0,all?99:4).map(b=>`<li><div class="tg"><i>${+b[0].slice(5,7)}月</i>${+b[0].slice(8)}</div><div class="nm">${ic(b[3]||'')}<span>${esc(b[1])}</span></div><b>${b[2]?'$'+n(b[2]):''}</b>${b[4]?`<button type="button" class="ov" data-r="${b[4]}" aria-label="修改${esc(b[1])}"></button>`:''}</li>`).join('')||'<li>目前沒有。</li>'};
 let lmore=0;$('lall').onclick=()=>{lmore=1;stat()};
-const stat=()=>{const k=$('m').value,C=D.log.filter(r=>r[0].startsWith(k)),L=acc().filter(r=>r[0].startsWith(k)),c={};L.filter(r=>r[4]!='自動'&&r[3]!='收入').forEach(r=>c[r[3]]=(c[r[3]]||0)+r[2]);
-const e=Object.entries(c).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),au=L.filter(r=>r[4]=='自動'&&r[3]!='收入').reduce((t,r)=>t+r[2],0);
-$('mt').textContent=neg(e.reduce((t,x)=>t+x[1],0));{const q=k.length>4&&planOf(),nu=L.filter(r=>r[4]!='自動'&&r[3]!='收入'),s=f=>nu.filter(f).reduce((t,r)=>t+r[2],0),u=spent(k),R=[['存款投資',s(r=>r[3]=='存款投資')],['年年罐',s(r=>r[3]!='存款投資'&&!usual(r))],['自動記的，上面沒列',s(usual)-u]].filter(x=>x[1]),ot=q&&R.length?au-(u-s(usual)):au;
-$('mw').innerHTML=q&&R.length?[['平常花費',u],...R].map(([x,v],i)=>`<div><span>${x}</span><b>${i?(v<0?'−':'＋')+'$'+n(Math.abs(v)):neg(v)}</b></div>`).join(''):'';
-$('mn').textContent=ot?`${ot==au?'':'另外'}自動記的 $${n(ot)} 沒算在裡面`:''}
-const sub=c=>{const o={};L.filter(r=>r[3]==c&&r[4]!='自動').forEach(r=>o[r[1]]=(o[r[1]]||0)+r[2]);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>`<div class="sb"><span>${esc(x[0])}</span><i></i><b>${n(x[1])}</b></div>`).join('')};
+const stat=()=>{const k=$('m').value,C=D.log.filter(r=>r[0].startsWith(k)),L=acc().filter(r=>r[0].startsWith(k)),c={};L.filter(r=>r[3]!='收入').forEach(r=>c[r[3]]=(c[r[3]]||0)+r[2]);
+const e=Object.entries(c).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+$('mt').textContent=neg(e.reduce((t,x)=>t+x[1],0));{const g={自己花的:0,家用:0,旅遊:0},sv='存款投資';e.forEach(([x,v])=>{if(x==sv)return;const y=x=='家用'||howOf(x)=='年'?x:'自己花的';g[y]=(g[y]||0)+v});g[sv]=c[sv]||0;
+const R=Object.entries(g).filter(x=>x[1]);$('mw').innerHTML=R.length>1?R.map(([x,v])=>`<div><span>${esc(x)}</span><b>${neg(v)}</b></div>`).join(''):''}
+const sub=c=>{const o={};L.filter(r=>r[3]==c).forEach(r=>o[r[1]]=(o[r[1]]||0)+r[2]);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>`<div class="sb"><span>${esc(x[0])}</span><i></i><b>${n(x[1])}</b></div>`).join('')};
 const opened=new Set([...document.querySelectorAll('#cs details[open]')].map(x=>x.dataset.c));
 $('cs').innerHTML=e.map(x=>`<details data-c="${esc(x[0])}"${opened.has(x[0])?' open':''}><summary class="r">${ic(x[0])}<span>${esc(x[0])}</span>${bar(x[1],e[0][1],0,LIQ[kind(x[0])])}<b>${n(x[1])}</b></summary>${sub(x[0])}</details>`).join('')||'還沒有紀錄。';
 const g={},gn={};L.filter(r=>r[3]=='收入').forEach(r=>{const x=ink(r)||r[1];g[x]=(g[x]||0)+r[2];(gn[x]=gn[x]||new Set).add(r[1])});const ge=Object.entries(g).sort((a,b)=>b[1]-a[1]);
