@@ -172,3 +172,12 @@ nav{--nb:color-mix(in srgb,var(--b1) 68%,#fff)}nav svg{width:33px;height:33px;fl
 
 /* ===== 開場動畫 ===== */
 .pre :is(.say,#sea,#v0>.w,nav){visibility:hidden}
+
+/* ===== 點圖示記一筆 ===== */
+.qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.qg.in{grid-template-columns:repeat(3,minmax(0,1fr))}.qg button{display:grid;place-items:center;min-height:54px;padding:4px 0;border-radius:17px;background:var(--gh);box-shadow:var(--sb);font-size:14px}.qg.in button{min-height:46px}.qg svg{width:36px;height:36px}.qg button[aria-pressed=true]{background:linear-gradient(#ffffff94,#ffffff00 62%),var(--butter);box-shadow:var(--sb),0 0 0 2px var(--ink)}
+.qh{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:10px}.qh>svg{width:36px;height:36px;flex:none}.qh span{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}.qh b{font:600 26px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.qb{width:44px;height:44px;flex:none;border-radius:22px;padding:0;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center}.qb::before{content:"";width:10px;height:10px;border:solid var(--ink);border-width:0 0 2.6px 2.6px;transform:translateX(2px) rotate(45deg)}
+.qr{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.qr:empty{display:none}.qr button,#undo{min-height:44px;padding:0 14px;border-radius:22px;background:var(--gh);box-shadow:var(--sb);font-size:14px;white-space:nowrap}.qr button[aria-pressed=true]{background:linear-gradient(#ffffff94,#ffffff00 62%),var(--butter);font-weight:700}.qp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}.qp button{padding:0 4px;font-size:15px}.qd{margin-top:14px;padding-top:14px;border-top:2px dotted var(--line)}.qd:first-child,.qp:empty+.qd{margin-top:0;padding-top:0;border:0}.qd button{flex:1;font-size:15px}
+#f{display:block}#f[hidden],#qf[hidden],#ql3[hidden]{display:none}.qf{display:grid;gap:9px}.qf input{width:100%;min-width:0}#qam{height:60px;border-radius:30px;padding:0 20px;font:600 28px Fredoka,"Noto Sans TC",sans-serif}#qam::placeholder{font:400 17px "Noto Sans TC",sans-serif}#say{height:52px;border-radius:26px;padding:0 20px}#qf .qr{margin-top:0}
+#go.qo{display:block;width:100%;height:50px;border-radius:25px;margin-top:10px}
+#undo[hidden]{display:none}#rpw{display:flex;align-items:center;gap:8px}#rep{flex:1;min-width:0}#undo{flex:none;margin-top:12px}
