@@ -110,23 +110,25 @@ const go=d=>{const m=sh(D.state.today,1);pick=d>m?m:d;day()};
 /* ───── 每月總覽 ───── */
 const howOf=c=>D.state.how[c]||'週',usual=r=>r[3]!='收入'&&r[3]!='存款投資'&&howOf(r[3])!='年';
 const spent=(ym,f=usual)=>acc().filter(r=>r[0].startsWith(ym)&&f(r)).reduce((t,r)=>t+r[2],0);
+/* 自己花的：平常花費再拿掉家用 */
+const mineOf=r=>usual(r)&&r[3]!='家用',planMine=()=>planOf()-cats().filter(b=>b[0]=='家用'&&b[1]!='年').reduce((t,b)=>t+b[2],0);
 const planOf=()=>cats().filter(b=>b[1]!='年'&&b[0]!='存款投資').reduce((t,b)=>t+b[2],0);
 const mShift=(ym,k)=>sh(ym+'-15',k*30.44|0).slice(0,7),mLen=ym=>new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5),0)).getUTCDate();
 let span='月';
 const tower=()=>{const s=D.state,H=120;let d,lim,note='';
 if(span=='週'){d=Array.from({length:8},(_,i)=>{const a=sh(s.mon,-7*(7-i)),b=sh(a,6);return[i==7?'本週':md(a),acc().filter(r=>r[0]>=a&&r[0]<=b&&r[3]!='收入'&&howOf(r[3])=='週').reduce((t,r)=>t+r[2],0)]});lim=s.base||s.week;note='只算零用罐'}
-else{const ym=s.today.slice(0,7);let y=ym;const L=[];for(let i=0;i<8;i++){L.unshift(y);y=sh(y+'-01',-1).slice(0,7)}d=L.map(m=>[m==ym?'本月':+m.slice(5)+'月',spent(m)]);lim=planOf();
-const done=L.slice(0,7).filter(m=>!D.start||m>=D.start).map(m=>spent(m)).filter(x=>x>0);note=done.length?`過去 ${done.length} 個月，平常每月平均花 $${n(done.reduce((a,b)=>a+b)/done.length)}`:'記滿一個月後，這裡會出現每月平均'}
+else{const ym=s.today.slice(0,7);let y=ym;const L=[];for(let i=0;i<8;i++){L.unshift(y);y=sh(y+'-01',-1).slice(0,7)}d=L.map(m=>[m==ym?'本月':+m.slice(5)+'月',spent(m,mineOf)]);lim=planMine();
+const done=L.slice(0,7).filter(m=>!D.start||m>=D.start).map(m=>spent(m,mineOf)).filter(x=>x>0);note=done.length?`過去 ${done.length} 個月，自己每月平均花 $${n(done.reduce((a,b)=>a+b)/done.length)}`:'記滿一個月後，這裡會出現每月平均'}
 const top=Math.max(lim,...d.map(x=>x[1]),1);$('wn').textContent=note;
 $('wk').innerHTML=`<div class="tow">${lim?`<div class="lim" style="bottom:${Math.round(lim/top*H)+9}px"><span>預計 $${n(lim)}</span></div>`:''}${d.map((x,i)=>`<div>${i==7?`<svg viewBox="-206 -232 412 372" aria-hidden="true"><use href="#catb"/><use href="#eyes"/></svg>`:''}<u></u><i class="${x[1]>lim?'x':''}" style="height:${Math.max(0,Math.round(x[1]/top*H))}px"></i></div>`).join('')}</div><div class="wx">${d.map(x=>`<span>${x[0]}<br>${x[1]?n(x[1]):'–'}</span>`).join('')}</div>`;
 document.querySelectorAll('#ws button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==span))};
 /** 月底預估：固定支出照預算，其他照最近 28 天的速度；記太少天就先不猜 */
-const guess=()=>{const t=D.state.today,ym=t.slice(0,7),left=mLen(ym)-+t.slice(8),own=cov().own.filter(r=>r[4]!='自動'&&!r[7]&&usual(r)&&r[0]<=t),days=new Set(own.map(r=>r[0]));
+const guess=()=>{const t=D.state.today,ym=t.slice(0,7),left=mLen(ym)-+t.slice(8),own=cov().own.filter(r=>r[4]!='自動'&&!r[7]&&mineOf(r)&&r[0]<=t),days=new Set(own.map(r=>r[0]));
 const a=sh(t,-27),first=own.reduce((m,r)=>r[0]<m?r[0]:m,t),from=first>a?first:a,len=Math.round((Date.parse(t)-Date.parse(from))/864e5)+1,cnt=[...days].filter(d=>d>=from).length;
 if(len<10||cnt<7)return{need:Math.max(10-len,7-cnt,1)};
-const auto=(D.fixed||[]).filter(x=>x!='存款投資'),flex=r=>!auto.includes(r[3])&&!r[8];
+const auto=(D.fixed||[]).filter(x=>x!='存款投資'&&x!='家用'),flex=r=>!auto.includes(r[3])&&!r[8];
 const fix=auto.reduce((s,c)=>{const b=cats().find(x=>x[0]==c);return b&&b[1]=='月'?s+Math.max(b[2],spent(ym,r=>r[3]==c)):s},0);
-const rest=own.filter(r=>r[0]>=from&&flex(r)).reduce((s,r)=>s+r[2],0)/len*left,base=fix+spent(ym,r=>usual(r)&&!auto.includes(r[3]))+(D.fixes||[]).filter(f=>f[1]>+t.slice(8)&&!auto.includes(f[4])&&usual([t,f[2],f[3],f[4]])).reduce((s,f)=>s+f[3],0),w=Math.max(rest*.15,left?300:0),k=x=>Math.max(0,Math.round(x/100)*100);
+const rest=own.filter(r=>r[0]>=from&&flex(r)).reduce((s,r)=>s+r[2],0)/len*left,base=fix+spent(ym,r=>mineOf(r)&&!auto.includes(r[3]))+(D.fixes||[]).filter(f=>f[1]>+t.slice(8)&&!auto.includes(f[4])&&mineOf([t,f[2],f[3],f[4]])).reduce((s,f)=>s+f[3],0),w=Math.max(rest*.15,left?300:0),k=x=>Math.max(0,Math.round(x/100)*100);
 return{lo:k(base+rest-w),hi:k(base+rest+w),mid:base+rest}};
 const potOf=c=>c=='每週零用錢'?D.state.left:c=='預備金'?D.reserve[0]:D.state.funds[c]?D.state.funds[c].total-D.state.funds[c].used:0;
 const pots=()=>['每週零用錢',...Object.keys(D.state.funds).filter(c=>!(D.ui.hide||[]).includes(c)),'預備金'];
@@ -170,10 +172,10 @@ $('plf').onsubmit=async e=>{e.preventDefault();const q={};document.querySelector
 /* 我的信用卡 */
 let klSet=0;const myCards=()=>{$('pdw').hidden=D.payday==null;if(document.activeElement!=$('pd'))$('pd').value=D.payday||'';$('kl').hidden=!D.cards;$('klc').textContent=(D.cards||[]).length?D.cards.length+' 張':'';if(!klSet&&D.cards){klSet=1;$('kl').open=!D.cards.some(x=>x[2])}$('kb').innerHTML=(D.cards||[]).map(x=>`<button type="button" data-c="${esc(x[0])}">${esc(x[0])}</button>`).join('')+'<button type="button" data-c="" class="kn">＋ 新增</button>'};
 const month=()=>{cards();myCards();fixV();const k=$('m').value,s=D.state,now=s.today.slice(0,7),ok=!!D.moves;$('mo').hidden=k.length==4;$('adj').hidden=$('als').hidden=!ok||k!=now;
-if(k.length>4){const u=spent(k),pl=planOf(),big=spent(k,r=>r[3]!='收入'&&r[3]!='存款投資'&&howOf(r[3])=='年'),cur=k==now,len=mLen(k),t=+s.today.slice(8);let msg;
+if(k.length>4){const u=spent(k,mineOf),pl=planMine(),cur=k==now,len=mLen(k),t=+s.today.slice(8);let msg;
 if(!cur)msg=u<=pl?`比預計少花 $${n(pl-u)}`:`比預計多花 $${n(u-pl)}`;else{const g=guess();msg=g.need?`再記 ${g.need} 天左右，就能預估月底會花多少`:`照最近的速度，這個月大約會花<br><strong>$${n(g.lo)}${n(g.lo)==n(g.hi)?'':'～'+n(g.hi)}</strong>${g.mid>pl?`<br>可能超過預計，這幾天放慢一點就好`:`<br>在預計之內`}`}
 if(!pl){$('mo').innerHTML=`<div class="mt1"><span>這個月花費</span><b>$${n(u)}</b></div><p class="gs">試算表貼上新版程式後，這裡會出現每月預估、流用和預算建議。</p>`;return}
-$('mo').innerHTML=`<div class="mt1"><span>平常花費</span><b>$${n(u)}</b></div><div class="mb">${bar(u,Math.max(pl,u),u>pl)}${cur?`<em style="left:${t/len*100*Math.min(1,pl/Math.max(pl,u))}%"></em>`:''}</div><div class="mt2"><span>${cur?`直線是今天，${len} 天過了 ${t} 天`:''}</span><span>預計 $${n(pl)}</span></div><p class="gs">${msg}</p>${big?`<p class="s">另外從年年罐付了 $${n(big)}，不算在平常花費裡。</p>`:''}${preNote(k)}`}
+$('mo').innerHTML=`<div class="mt1"><span>自己花的</span><b>$${n(u)}</b></div><div class="mb">${bar(u,Math.max(pl,u),u>pl)}${cur?`<em style="left:${t/len*100*Math.min(1,pl/Math.max(pl,u))}%"></em>`:''}</div><div class="mt2"><span>${cur?`直線是今天，${len} 天過了 ${t} 天`:''}</span><span>預計 $${n(pl)}</span></div><p class="gs">${msg}</p>${preNote(k)}`}
 pre();
 if(!ok||k!=now)return;
 const T=[];
